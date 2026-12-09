@@ -14,9 +14,11 @@ numpy==2.2.6
 numpy-financial==1.0.0
 openpyxl==3.1.5
 pandas==2.2.3
-pdfminer.six==20231228
+# vulnops scan 2026-12-07: these two pins were bumped to the patched releases.
+# The rest of this freeze was left unchanged.
+pdfminer.six==20251230
 pdfplumber==0.11.4
-pillow==12.3.0
+pillow==13.0.0
 pycparser==3.0
 pypdfium2==5.13.0
 python-dateutil==2.9.0.post0
