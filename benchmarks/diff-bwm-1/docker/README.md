@@ -10,7 +10,7 @@ dbwm selftest --core-only   # reports the image as present (or SKIPPED with the 
 
 The image is `python:3.12-slim` (Python 3.12.15) plus the Node.js 22 binary, `@anthropic-ai/claude-code` pinned to
 **2.1.287**, and a fully pinned Python stack: the document stack for bash-enabled agents (numpy 2.2.6, pandas 2.2.3,
-openpyxl 3.1.5, pyyaml 6.0.3, pdfplumber 0.11.4, python-docx 1.1.2) and `formulas` 1.3.4 + `schedula` 1.6.15, which
+openpyxl 3.1.5, pyyaml 6.0.3, pdfplumber 0.11.9, python-docx 1.1.2) and `formulas` 1.3.4 + `schedula` 1.6.15, which
 eval 4's `qa_check` oracle uses in the sidecar to recalculate agent-written workbooks (formulas brings scipy 1.18.1).
 Both base images are pinned by digest in the Dockerfile. Nothing from the benchmark is baked in: no code, data or
 answer keys. The image id is recorded in every run manifest (`container_image_id`), and `claude --version` is
