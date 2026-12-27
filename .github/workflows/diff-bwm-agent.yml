@@ -1,0 +1,45 @@
+name: diff-bwm-1 agent image
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - .github/workflows/diff-bwm-agent.yml
+      - benchmarks/diff-bwm-1/docker/**
+      - benchmarks/diff-bwm-1/dbwm/eval4/**
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: benchmarks/diff-bwm-1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Build the pinned image
+        run: docker build --tag dbwm-agent:ci docker
+      - name: Check PDF support and synthetic workbooks offline
+        run: |
+          docker run --rm -i --network none --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --volume "$PWD/dbwm:/work/dbwm:ro" \
+            --volume "$PWD/private/eval4/CANARY.txt:/work/private/eval4/CANARY.txt:ro" \
+            dbwm-agent:ci sh -es <<'SH'
+          python - <<'PY'
+          import openpyxl
+          import pdfplumber
+          from dbwm.eval4 import checker
+
+          assert openpyxl.LXML, "expected the image to use lxml"
+          reason = checker.recalc_unusable_reason()
+          assert reason is None, reason
+          PY
+          python -m dbwm.eval4.selftest
+          OPENPYXL_LXML=False python -m dbwm.eval4.selftest
+          SH

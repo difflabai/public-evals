@@ -38,6 +38,11 @@ OPENPYXL_LXML=True python -m dbwm selftest --eval 4 --evals-only
 OPENPYXL_LXML=False python -m dbwm selftest --eval 4 --evals-only
 ```
 
+For pull requests into `develop` that change this image or the eval 4 code, the
+[agent image check](../../../.github/workflows/diff-bwm-agent.yml) builds a temporary `dbwm-agent:ci` image
+and runs the synthetic checks with networking disabled. It leaves publication and release tagging to the
+benchmark owner.
+
 ## Per-command limits for bash arms
 
 When an eval states a per-command limit (`EVAL.command_timeout_s(cell)`, e.g. eval 3's gen-code: 120 s), the runner
