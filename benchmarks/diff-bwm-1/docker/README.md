@@ -10,7 +10,7 @@ dbwm selftest --core-only   # reports the image as present (or SKIPPED with the 
 
 The image is `python:3.12-slim` (Python 3.12.15) plus the Node.js 22 binary, `@anthropic-ai/claude-code` pinned to
 **2.1.287**, and a fully pinned Python stack: the document stack for bash-enabled agents (numpy 2.2.6, pandas 2.2.3,
-openpyxl 3.1.5, pyyaml 6.0.3, pdfplumber 0.11.4, python-docx 1.1.2) and `formulas` 1.3.4 + `schedula` 1.6.15, which
+openpyxl 3.1.5, pyyaml 6.0.3, pdfplumber 0.11.9, python-docx 1.1.2) and `formulas` 1.3.4 + `schedula` 1.6.15, which
 eval 4's `qa_check` oracle uses in the sidecar to recalculate agent-written workbooks (formulas brings scipy 1.18.1).
 Both base images are pinned by digest in the Dockerfile. Nothing from the benchmark is baked in: no code, data or
 answer keys. The image id is recorded in every run manifest (`container_image_id`), and `claude --version` is
@@ -24,6 +24,24 @@ transitive dependency pinned, `pip check` clean, wheels available for linux/arm6
 make image-lock     # resolves requirements.in in python:3.12-slim, runs pip check, prints the pins
 # paste the output under the header of docker/requirements.txt, then: dbwm image build
 ```
+
+To check the lock and eval 4's synthetic workbooks before an image build, run these commands from the benchmark
+directory in a fresh Python 3.12 virtual environment. The image uses openpyxl with lxml. The second run checks
+the ElementTree writer used by hosts without lxml. Both runs work offline after installation and report skips
+for checks that require the external dataset. Both writers should produce the same scores. XML formatting
+and workbook bytes can differ between writers.
+
+```sh
+python -m pip install -r docker/requirements.txt
+python -m pip check
+OPENPYXL_LXML=True python -m dbwm selftest --eval 4 --evals-only
+OPENPYXL_LXML=False python -m dbwm selftest --eval 4 --evals-only
+```
+
+For pull requests into `develop` that change this image or the eval 4 code, the
+[agent image check](../../../.github/workflows/diff-bwm-agent.yml) builds a temporary `dbwm-agent:ci` image
+and runs the synthetic checks with networking disabled. It leaves publication and release tagging to the
+benchmark owner.
 
 ## Per-command limits for bash arms
 

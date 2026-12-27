@@ -16,8 +16,10 @@ openpyxl==3.1.5
 pandas==2.2.3
 # vulnops scan 2026-12-07: these two pins were bumped to the patched releases.
 # The rest of this freeze was left unchanged.
+# 2026-12-25: pdfplumber moved 0.11.4 -> 0.11.9, the release that requires exactly this
+# pdfminer.six; 0.11.4 requires 20231228, so pip could not install the lock.
 pdfminer.six==20251230
-pdfplumber==0.11.4
+pdfplumber==0.11.9
 pillow==13.0.0
 pycparser==3.0
 pypdfium2==5.13.0

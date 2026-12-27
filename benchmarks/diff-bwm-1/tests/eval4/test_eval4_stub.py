@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -87,6 +88,22 @@ def test_stub_deliverables_independent_of_pythonhashseed():
                            capture_output=True, text=True, check=True)
         outs.add(r.stdout.strip())
     assert len(outs) == 1
+
+
+@pytest.mark.parametrize("empty", ["<v />", "<v/>", "<v></v>"])
+def test_stub_caches_only_requested_formula_with_either_xml_writer(tmp_path, empty):
+    # Exercise both openpyxl writers even when the optional lxml package is absent.
+    path = tmp_path / "stub.xlsx"
+    part = "xl/worksheets/sheet1.xml"
+    first = f'<c r="A1"><f>1+1</f>{empty}</c>'
+    second = f'<c r="B1"><f>A1*2</f>{empty}</c>'
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr(part, f"<row>{first}{second}</row>")
+
+    stub._postprocess(path, {1: {"B1": 4.0}})
+
+    with zipfile.ZipFile(path) as archive:
+        assert archive.read(part).decode() == f'<row>{first}<c r="B1"><f>A1*2</f><v>4.0</v></c></row>'
 
 
 def test_stub_workbook_bytes_reproducible(tmp_path):

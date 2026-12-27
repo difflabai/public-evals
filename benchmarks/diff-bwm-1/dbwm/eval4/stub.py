@@ -72,11 +72,10 @@ def _postprocess(path: Path, cached: dict[int, dict[str, float]]) -> None:
     cells a cached value, as Excel would on save.
 
     openpyxl stamps docProps/core.xml with the save time and the zip entries
-    with the current time; both are pinned here. openpyxl writes
-    ``<c r="B3"><f>...</f><v /></c>``; without a cached ``<v>`` the checker
-    needs the optional ``formulas`` package to see computed outputs, and the v1
-    ruleset refuses to score such a workbook when that package is absent, so by
-    default the stub's workbook carries its formula results."""
+    with the current time. Pin both here. For an empty formula result,
+    openpyxl writes ``<v />`` with ElementTree and ``<v></v>`` with lxml.
+    Fill either form so the default stub can be scored without the optional
+    ``formulas`` package."""
     zin = zipfile.ZipFile(io.BytesIO(path.read_bytes()))
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zout:
@@ -86,7 +85,7 @@ def _postprocess(path: Path, cached: dict[int, dict[str, float]]) -> None:
             if m and int(m.group(1)) in cached:
                 xml = data.decode("utf-8")
                 for coord, val in cached[int(m.group(1))].items():
-                    pat = re.compile(r'(<c r="%s"[^>]*><f>[^<]*</f>)<v ?/>' % re.escape(coord))
+                    pat = re.compile(r'(<c r="%s"[^>]*><f>[^<]*</f>)(?:<v ?/>|<v></v>)' % re.escape(coord))
                     xml, n = pat.subn(lambda mm, v=val: f"{mm.group(1)}<v>{v!r}</v>", xml)
                     if n != 1:
                         raise RuntimeError(f"stub workbook: no formula cell {coord} in {info.filename}")
@@ -106,7 +105,7 @@ def build_workbook(path: Path, defects: set[str] | frozenset[str] = frozenset(),
     12 K-checks; each defect fails exactly one check. ``cached=True`` stores
     formula results in the file (scorable without ``formulas``); with
     ``cached=False`` formula cells have no cached value, exactly as openpyxl
-    writes them. Either way the bytes are reproducible."""
+    writes them. With a fixed XML writer, both modes are byte-reproducible."""
     try:
         import openpyxl
     except ImportError as e:  # pragma: no cover - eval4 extra missing

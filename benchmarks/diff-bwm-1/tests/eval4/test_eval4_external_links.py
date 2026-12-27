@@ -57,8 +57,11 @@ def _add_external_link_part(path: Path, target: str) -> None:
     """Rewrite B1 as ``[1]Sheet!A1`` with external book [1] = ``target``."""
     with zipfile.ZipFile(path) as zin:
         parts = {i.filename: zin.read(i.filename) for i in zin.infolist()}
+    # lxml scopes xmlns:r to each sheet. Declare it locally for this sibling as well.
     parts["xl/workbook.xml"] = parts["xl/workbook.xml"].replace(
-        b"</sheets>", b'</sheets><externalReferences><externalReference r:id="rIdExt"/></externalReferences>')
+        b"</sheets>", b'</sheets><externalReferences><externalReference '
+        b'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+        b'r:id="rIdExt"/></externalReferences>')
     parts["xl/_rels/workbook.xml.rels"] = parts["xl/_rels/workbook.xml.rels"].replace(
         b"</Relationships>",
         b'<Relationship Id="rIdExt" Type="http://schemas.openxmlformats.org/officeDocument/2006/'

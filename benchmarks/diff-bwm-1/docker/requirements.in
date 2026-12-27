@@ -6,7 +6,7 @@ numpy==2.2.6
 pandas==2.2.3
 openpyxl==3.1.5
 pyyaml==6.0.3
-pdfplumber==0.11.4
+pdfplumber==0.11.9
 python-docx==1.1.2
 # Formula recalculation for eval 4's qa_check oracle, which runs in the sidecar
 # (same image): pyproject extra `recalc`. formulas pulls in scipy.
