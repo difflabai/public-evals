@@ -25,6 +25,19 @@ make image-lock     # resolves requirements.in in python:3.12-slim, runs pip che
 # paste the output under the header of docker/requirements.txt, then: dbwm image build
 ```
 
+To check the lock and eval 4's synthetic workbooks before an image build, run these commands from the benchmark
+directory in a fresh Python 3.12 virtual environment. The image uses openpyxl with lxml. The second run checks
+the ElementTree writer used by hosts without lxml. Both runs work offline after installation and report skips
+for checks that require the external dataset. Both writers should produce the same scores. XML formatting
+and workbook bytes can differ between writers.
+
+```sh
+python -m pip install -r docker/requirements.txt
+python -m pip check
+OPENPYXL_LXML=True python -m dbwm selftest --eval 4 --evals-only
+OPENPYXL_LXML=False python -m dbwm selftest --eval 4 --evals-only
+```
+
 ## Per-command limits for bash arms
 
 When an eval states a per-command limit (`EVAL.command_timeout_s(cell)`, e.g. eval 3's gen-code: 120 s), the runner
